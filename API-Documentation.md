@@ -1,13 +1,13 @@
 # Weer API Documentation
 
-## Weer.Utils
+## `Weer.Utils`
 
 File: `weer-repo/src/src/utils.js`
 Objectives:
 1. Help in catching errors with weer.
 2. Help to write more robust code.
 
-### Utils.mandatory
+### `Utils.mandatory()`
 
 ```js
 const foo = function foo(one = 'one', two = Utils.mandatory()) {
@@ -19,7 +19,7 @@ foo('one', null); // No error.
 foo('one', undefined); // Throws error (surprise).
 ```
 
-### Utils.throwIfError
+### `Utils.throwIfError(error)`
 
 Throws first argument if it is `== true`.
 
@@ -32,7 +32,7 @@ const foo = function foo(cb) {
 foo(Utils.throwIfError); // Throws Error('oops').
 ```
 
-### Utils.checkChromeError
+### `Utils.checkChromeError()`
 
 Checks `chrome.runtime.lastError` and returns `new Error(message)` or nothing.
 ```js
@@ -44,18 +44,88 @@ chrome.runtime.openOptionsPage(
 );
 ```
 
-### Utils.timeouted
+### `Utils.timeouted((...args) => {/*...*/})`
 
-TBD
+Fixes context for thrown errors to that, which allows catching on global `window`.
+```js
+chrome.runtime.openOptionsPage(Utils.timeouted((/*arg1, arg2, ...*/) => {
 
-### Utils.chromified
+  throw new Error('I am catchable!');
 
-TBD
+}))
+```
 
-### Utils.getOrDie
+### `Utils.chromified((error, ...args) => {/*...*/})`
 
-TBD
+Allows to use error-first callbacks with chrome apis. Also `Utils.timeout`s callback.
+```js
+chrome.runtime.openOptionsPage(Utils.chromified((err, res1, res2) => {
 
-### Utils.assert
+  if (err) {
+    throw err;
+  }
+  throw new Error('I am catchable!');
 
-TBD
+}))
+```
+
+### `Utils.getOrDie((...args) => {/*...*/})`
+
+Gets result of chrome API, throws error in case of error, passes result to callback otherwise.
+```js
+chrome.runtime.openOptionsPage(Utils.getOrDie((res1, res2) => {
+
+  throw new Error('I am catchable!');
+
+}))
+```
+
+### `Utils.assert(valueToTest, errorMessage)`
+
+Poor man's assert.
+
+## `Weer.ErrorCatchers`
+
+### `installListenersOn(configs, cb)`
+
+Installs error and unhandled rejections catchers on `hostWindow` object, in case of error calls `handleErrorMessage({ to: 'error-reporter', payload: plainErrorEventObject })`.
+
+### Configs
+```js
+{
+  hostWindow = window,
+  nameForDebug = 'BG',
+  handleErrorMessage,
+};
+```
+
+### Returns
+
+`uninstallListeners`
+
+## `Weer.GetNotifiersSingleton(configs)`
+
+### Configs
+
+```js
+{
+  sendReportsToEmail = undefined,
+  onNotificationClick = defaultClickHandler,
+  // Icons:
+  extErrorIconUrl = 'https://rebrand.ly/ext-error',
+  pacErrorIconUrl = 'https://rebrand.ly/pac-error',
+  maskIconUrl = false,
+};
+```
+
+### Methods
+
+```js
+
+const noty = Weer.GetNotifiersSingleton(configs);
+noty.switch('off'); // Switches off notifications.
+noty.switch('pac-error'); // Switches off notifications for pac-errors.
+noty.isOn('pac-error');
+// To get a Map of `{ error-type: "description" }`:
+noty.getErrorTypeToLabelMap();
+```
