@@ -2,7 +2,7 @@
 
 ## `Weer.Utils`
 
-File: `weer-repo/src/src/utils.js`
+File: `weer-repo/src/src/utils.js`  
 Objectives:
 1. Help in catching errors with weer.
 2. Help to write more robust code.
