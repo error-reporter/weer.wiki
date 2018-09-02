@@ -117,6 +117,30 @@ Installs error and unhandled rejections catchers on `hostWindow` object, in case
   maskIconUrl = false,
 };
 ```
+`onNotificationClick` is a function `(errorMessage, report) => {...}`.
+Report looks like:
+```js
+{
+  payload: {
+    colno: 13,
+    error: {
+      message: "I'm a type error!",
+      name: "TypeError",
+      stack: "...",
+    },
+    filename: "chrome-extension://mddbgiefhigdgkeggceilkaoamkbnajl/pages/popup/dist/bundle.js",
+    lineno: 373,
+    message: "Uncaught TypeError: I'm a type error!",
+    path: "[[object Window]]",
+    type: "error",
+  },
+  errorType: "ext-error",
+  extName: "PAC Kitchen",
+  version: "0.0.0.1",
+  userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/68.0.3440.106 Safari/537.36",
+  platform: "Linux x86_64",
+}
+```
 
 ### Methods
 
